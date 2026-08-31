@@ -30,27 +30,27 @@ import {
 export default function Reports() {
   const { user } = useAuth();
 
-  const { data: estateSummary } = useQuery({
+  const { data: estateSummary } = useQuery<any>({
     queryKey: ["/api/analytics/estate-summary"],
   });
 
-  const { data: beneficiaries = [] } = useQuery({
+  const { data: beneficiaries = [] } = useQuery<any>({
     queryKey: ["/api/beneficiaries"],
   });
 
-  const { data: properties = [] } = useQuery({
+  const { data: properties = [] } = useQuery<any>({
     queryKey: ["/api/properties"],
   });
 
-  const { data: documents = [] } = useQuery({
+  const { data: documents = [] } = useQuery<any>({
     queryKey: ["/api/documents"],
   });
 
-  const { data: bankAccounts = [] } = useQuery({
+  const { data: bankAccounts = [] } = useQuery<any>({
     queryKey: ["/api/bank-accounts"],
   });
 
-  const { data: investments = [] } = useQuery({
+  const { data: investments = [] } = useQuery<any>({
     queryKey: ["/api/investments"],
   });
 

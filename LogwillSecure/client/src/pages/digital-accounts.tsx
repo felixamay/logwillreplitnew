@@ -41,7 +41,7 @@ export default function DigitalAccounts() {
     },
   });
 
-  const { data: accounts = [], isLoading } = useQuery({
+  const { data: accounts = [], isLoading } = useQuery<DigitalAccount[]>({
     queryKey: ["/api/digital-accounts"],
   });
 
@@ -348,7 +348,7 @@ export default function DigitalAccounts() {
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="hasPasswordManager"
-                  checked={form.watch("hasPasswordManager")}
+                  checked={!!form.watch("hasPasswordManager")}
                   onCheckedChange={(checked) => form.setValue("hasPasswordManager", !!checked)}
                 />
                 <Label htmlFor="hasPasswordManager">Uses Password Manager</Label>
@@ -368,7 +368,7 @@ export default function DigitalAccounts() {
               <div>
                 <Label htmlFor="priority">Priority</Label>
                 <Select 
-                  value={form.watch("priority")} 
+                  value={form.watch("priority") ?? undefined} 
                   onValueChange={(value) => form.setValue("priority", value)}
                 >
                   <SelectTrigger>

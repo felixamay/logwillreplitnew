@@ -33,12 +33,12 @@ export default function Documents() {
   const [description, setDescription] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: documents = [], isLoading } = useQuery({
+  const { data: documents = [], isLoading } = useQuery<Document[]>({
     queryKey: ["/api/documents"],
   });
 
   // Fetch assigned lawyers for forwarding documents
-  const { data: assignmentsResponse } = useQuery({
+  const { data: assignmentsResponse } = useQuery<any>({
     queryKey: ["/api/client/assignments"],
     queryFn: async () => {
       const response = await apiRequest("/api/client/assignments", "GET");

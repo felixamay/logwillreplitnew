@@ -42,7 +42,7 @@ export default function AssignedLawyers() {
   const { toast } = useToast();
 
   // Fetch user's lawyer assignments
-  const { data: assignmentsResponse, isLoading } = useQuery({
+  const { data: assignmentsResponse, isLoading } = useQuery<any>({
     queryKey: ["/api/client/assignments"],
     queryFn: async () => {
       const response = await apiRequest("/api/client/assignments", "GET");

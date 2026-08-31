@@ -22,6 +22,7 @@ interface MfaSettings {
   isTwoFactorEnabled?: boolean;
   isFaceRecognitionEnabled?: boolean;
   isFingerprintEnabled?: boolean;
+  isVoiceBiometricEnabled?: boolean;
 }
 
 interface SecurityAlert {

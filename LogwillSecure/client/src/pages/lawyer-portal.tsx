@@ -84,7 +84,7 @@ export default function LawyerPortal() {
   const isAdmin = user?.userRole === 'admin';
 
   // Fetch available lawyers (only for admin users)
-  const { data: lawyersResponse } = useQuery({
+  const { data: lawyersResponse } = useQuery<any>({
     queryKey: ["/api/lawyers/search", searchState, searchSpecialization],
     queryFn: async () => {
       if (!isAdmin) {
@@ -98,7 +98,7 @@ export default function LawyerPortal() {
   const lawyers = Array.isArray(lawyersResponse) ? lawyersResponse : [];
 
   // Fetch user's lawyer assignments
-  const { data: assignmentsResponse } = useQuery({
+  const { data: assignmentsResponse } = useQuery<any>({
     queryKey: ["/api/client/assignments"],
     queryFn: async () => {
       const response = await apiRequest("/api/client/assignments", "GET");
@@ -108,7 +108,7 @@ export default function LawyerPortal() {
   const assignments = Array.isArray(assignmentsResponse) ? assignmentsResponse : [];
 
   // Fetch messages
-  const { data: messagesResponse } = useQuery({
+  const { data: messagesResponse } = useQuery<any>({
     queryKey: ["/api/messages"],
     queryFn: async () => {
       const response = await apiRequest("/api/messages?type=client", "GET");

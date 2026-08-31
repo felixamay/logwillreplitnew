@@ -66,7 +66,7 @@ export const getQueryFn: <T>(options: {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "throw" }),
+      queryFn: getQueryFn({ on401: "throw" }) as QueryFunction<any>,
       refetchInterval: false,
       refetchOnWindowFocus: false,
       staleTime: 30000, // Cache data for 30 seconds for better performance

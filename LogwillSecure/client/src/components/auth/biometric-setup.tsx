@@ -15,7 +15,8 @@ import {
   Smartphone,
   Camera,
   Play,
-  Stop
+  Square,
+  Mic
 } from "lucide-react";
 
 export default function BiometricSetup() {
@@ -24,7 +25,7 @@ export default function BiometricSetup() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: mfaSettings, isLoading } = useQuery({
+  const { data: mfaSettings, isLoading } = useQuery<any>({
     queryKey: ["/api/auth/mfa-settings"],
   });
 

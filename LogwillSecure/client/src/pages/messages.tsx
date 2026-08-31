@@ -64,7 +64,7 @@ export default function Messages() {
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
 
   // Fetch messages for the client
-  const { data: messagesResponse, isLoading: messagesLoading } = useQuery({
+  const { data: messagesResponse, isLoading: messagesLoading } = useQuery<any>({
     queryKey: ["/api/messages"],
     queryFn: async () => {
       const response = await apiRequest("/api/messages?type=client", "GET");
@@ -76,7 +76,7 @@ export default function Messages() {
   });
 
   // Fetch unread message count for client
-  const { data: unreadCountResponse } = useQuery({
+  const { data: unreadCountResponse } = useQuery<any>({
     queryKey: ["/api/messages/unread-count"],
     queryFn: async () => {
       const response = await apiRequest("/api/messages/unread-count?type=client", "GET");
@@ -89,7 +89,7 @@ export default function Messages() {
   });
 
   // Fetch client's lawyer assignments to show available lawyers
-  const { data: assignmentsResponse } = useQuery({
+  const { data: assignmentsResponse } = useQuery<any>({
     queryKey: ["/api/client/assignments"],
     queryFn: async () => {
       const response = await apiRequest("/api/client/assignments", "GET");

@@ -54,12 +54,12 @@ export default function ReferralsPage() {
   const [paypalEmail, setPaypalEmail] = useState("");
 
   // Fetch referral stats
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery<any>({
     queryKey: ["/api/referrals"],
   });
 
   // Fetch commission history
-  const { data: commissions, isLoading: commissionsLoading } = useQuery({
+  const { data: commissions, isLoading: commissionsLoading } = useQuery<any>({
     queryKey: ["/api/referrals/commissions"],
   });
 

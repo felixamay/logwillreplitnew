@@ -14,11 +14,11 @@ declare global {
     interface User {
       id: string;
       username?: string;
-      email?: string;
-      firstName?: string;
-      lastName?: string;
-      profileImageUrl?: string;
-      userRole?: string;
+      email?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+      profileImageUrl?: string | null;
+      userRole?: string | null;
     }
   }
 }
@@ -621,7 +621,7 @@ export function setupAuth(app: Express) {
       });
     } catch (error) {
       console.error("Error fixing user role:", error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 

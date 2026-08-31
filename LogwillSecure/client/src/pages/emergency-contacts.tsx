@@ -21,7 +21,7 @@ export default function EmergencyContacts() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<EmergencyContact | null>(null);
 
-  const { data: contacts = [], isLoading } = useQuery({
+  const { data: contacts = [], isLoading } = useQuery<EmergencyContact[]>({
     queryKey: ["/api/emergency-contacts"],
   });
 
@@ -300,7 +300,7 @@ export default function EmergencyContacts() {
               <div className="flex items-center space-x-2">
                 <Switch
                   id="isPrimary"
-                  checked={form.watch("isPrimary")}
+                  checked={!!form.watch("isPrimary")}
                   onCheckedChange={(checked) => form.setValue("isPrimary", checked)}
                 />
                 <Label htmlFor="isPrimary">Set as primary contact</Label>

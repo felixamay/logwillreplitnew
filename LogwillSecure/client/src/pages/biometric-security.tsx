@@ -43,11 +43,11 @@ export default function BiometricSecurity() {
   const queryClient = useQueryClient();
 
   // Fetch biometric status
-  const { data: mfaSettings, isLoading } = useQuery({
+  const { data: mfaSettings, isLoading } = useQuery<any>({
     queryKey: ['/api/auth/mfa-settings'],
   });
 
-  const { data: securityAlerts = [] } = useQuery({
+  const { data: securityAlerts = [] } = useQuery<any>({
     queryKey: ['/api/auth/security-alerts'],
   });
 

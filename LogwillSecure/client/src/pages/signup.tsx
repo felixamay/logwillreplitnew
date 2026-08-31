@@ -98,7 +98,7 @@ export default function Signup() {
           <div className="absolute inset-0 bg-gradient-to-br from-blue-600/90 to-blue-800/90" />
           <div className="relative z-10 flex flex-col justify-center max-w-lg">
             <div className="mb-8">
-              <Logo variant="full" className="text-white mb-6" />
+              <Logo variant="light" className="text-white mb-6" />
               <h1 className="text-4xl font-display font-bold mb-4">
                 Secure Your Legacy
               </h1>

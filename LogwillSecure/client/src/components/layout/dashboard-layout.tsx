@@ -25,14 +25,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Fetch unread notifications count (with longer cache time for better performance)
-  const { data: unreadNotifications } = useQuery({
+  const { data: unreadNotifications } = useQuery<any>({
     queryKey: ["/api/notifications/unread-count"],
     staleTime: 30000, // Cache for 30 seconds
     refetchInterval: 60000, // Refetch every minute
   });
 
   // Fetch unread messages count (with longer cache time for better performance)
-  const { data: unreadMessages } = useQuery({
+  const { data: unreadMessages } = useQuery<any>({
     queryKey: ["/api/messages/unread-count"],
     staleTime: 30000, // Cache for 30 seconds
     refetchInterval: 60000, // Refetch every minute

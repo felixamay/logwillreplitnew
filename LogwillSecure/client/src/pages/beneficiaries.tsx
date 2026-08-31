@@ -21,7 +21,7 @@ export default function Beneficiaries() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBeneficiary, setEditingBeneficiary] = useState<Beneficiary | null>(null);
 
-  const { data: beneficiaries = [], isLoading } = useQuery({
+  const { data: beneficiaries = [], isLoading } = useQuery<Beneficiary[]>({
     queryKey: ["/api/beneficiaries"],
   });
 

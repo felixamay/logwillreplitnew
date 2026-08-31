@@ -22,7 +22,7 @@ export default function WillInstructions() {
   const [hasSubscription, setHasSubscription] = useState(true);
   const [, setLocationPath] = useLocation();
 
-  const { data: willInstructions, isLoading, error } = useQuery({
+  const { data: willInstructions, isLoading, error } = useQuery<any>({
     queryKey: ["/api/will-instructions"],
   });
 

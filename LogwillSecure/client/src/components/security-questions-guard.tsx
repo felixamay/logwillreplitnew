@@ -9,16 +9,23 @@ interface SecurityQuestionsGuardProps {
 
 export function SecurityQuestionsGuard({ children }: SecurityQuestionsGuardProps) {
   const [, navigate] = useLocation();
-  
+  const skipEnforcement = import.meta.env.DEV;
+
   const { data: status, isLoading } = useQuery<{ hasSecurityQuestions: boolean }>({
     queryKey: ["/api/security-questions/status"],
+    enabled: !skipEnforcement,
   });
 
   useEffect(() => {
+    if (skipEnforcement) return;
     if (!isLoading && status && !status.hasSecurityQuestions) {
       navigate("/security-questions-setup");
     }
-  }, [status, isLoading, navigate]);
+  }, [skipEnforcement, status, isLoading, navigate]);
+
+  if (skipEnforcement) {
+    return <>{children}</>;
+  }
 
   if (isLoading) {
     return (

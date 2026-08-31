@@ -41,7 +41,7 @@ export default function AdminUserApproval() {
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
 
-  const { data: pendingUsersResponse, isLoading } = useQuery({
+  const { data: pendingUsersResponse, isLoading } = useQuery<any>({
     queryKey: ["/api/admin/pending-users"],
     queryFn: async () => {
       const response = await fetch("/api/admin/pending-users", {

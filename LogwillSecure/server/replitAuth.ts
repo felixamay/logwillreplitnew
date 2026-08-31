@@ -9,7 +9,7 @@ import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
 if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
+  console.warn("REPLIT_DOMAINS is not set; Replit OIDC auth is disabled (email/password still works).");
 }
 
 const getOidcConfig = memoize(
@@ -59,6 +59,9 @@ async function upsertUser(
 ) {
   await storage.upsertUser({
     id: claims["sub"],
+    username: claims["email"] || `replit:${claims["sub"]}`,
+    // OIDC users authenticate via Replit, not local password login.
+    password: "!",
     email: claims["email"],
     firstName: claims["first_name"],
     lastName: claims["last_name"],
@@ -67,6 +70,9 @@ async function upsertUser(
 }
 
 export async function setupAuth(app: Express) {
+  if (!process.env.REPLIT_DOMAINS) {
+    return;
+  }
   app.set("trust proxy", 1);
   app.use(getSession());
   app.use(passport.initialize());
@@ -81,7 +87,7 @@ export async function setupAuth(app: Express) {
     const user = {};
     updateUserSession(user, tokens);
     await upsertUser(tokens.claims());
-    verified(null, user);
+    verified(null, user as Express.User);
   };
 
   for (const domain of process.env

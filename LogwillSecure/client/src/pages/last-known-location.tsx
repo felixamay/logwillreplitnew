@@ -39,7 +39,7 @@ export default function LastKnownLocationPage() {
     },
   });
 
-  const { data: locations = [], isLoading } = useQuery({
+  const { data: locations = [], isLoading } = useQuery<LastKnownLocation[]>({
     queryKey: ["/api/last-known-locations"],
   });
 
@@ -156,7 +156,7 @@ export default function LastKnownLocationPage() {
       contactPhone: location.contactPhone || "",
       accessInstructions: location.accessInstructions || "",
       emergencyInfo: location.emergencyInfo || "",
-      lastVisited: location.lastVisited ? new Date(location.lastVisited).toISOString().split('T')[0] : undefined,
+      lastVisited: location.lastVisited ? new Date(location.lastVisited) : undefined,
       isActive: location.isActive ?? true,
     });
     setIsDialogOpen(true);
@@ -201,12 +201,12 @@ export default function LastKnownLocationPage() {
   ];
 
   // Group locations by type
-  const groupedLocations = locations.reduce((acc: any, location: LastKnownLocation) => {
+  const groupedLocations = locations.reduce((acc, location) => {
     const type = location.locationType || "other";
     if (!acc[type]) acc[type] = [];
     acc[type].push(location);
     return acc;
-  }, {});
+  }, {} as Record<string, LastKnownLocation[]>);
 
   const activeLocations = locations.filter((loc: LastKnownLocation) => loc.isActive);
   const recentlyVisited = locations.filter((loc: LastKnownLocation) => 
@@ -323,7 +323,7 @@ export default function LastKnownLocationPage() {
                 <Input
                   id="lastVisited"
                   type="date"
-                  {...form.register("lastVisited")}
+                  {...form.register("lastVisited", { valueAsDate: true })}
                 />
               </div>
 
@@ -350,7 +350,7 @@ export default function LastKnownLocationPage() {
               <div className="flex items-center space-x-2">
                 <Switch
                   id="isActive"
-                  checked={form.watch("isActive")}
+                  checked={!!form.watch("isActive")}
                   onCheckedChange={(checked) => form.setValue("isActive", checked)}
                 />
                 <Label htmlFor="isActive">Active location (currently relevant)</Label>
@@ -583,8 +583,8 @@ export default function LastKnownLocationPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {Object.entries(groupedLocations)
                     .filter(([type]) => !["home", "work", "emergency", "frequent"].includes(type))
-                    .flatMap(([_, locations]) => locations)
-                    .map((location: LastKnownLocation) => (
+                    .flatMap(([_, typeLocations]) => typeLocations)
+                    .map((location) => (
                       <Card key={location.id} className="border border-gray-200">
                         <CardContent className="pt-4">
                           <div className="flex items-start justify-between mb-3">

@@ -18,7 +18,7 @@ export default function TwoFactorSetupRequired() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
 
-  const { data: mfaSettings } = useQuery({
+  const { data: mfaSettings } = useQuery<any>({
     queryKey: ["/api/auth/mfa-settings"],
   });
 

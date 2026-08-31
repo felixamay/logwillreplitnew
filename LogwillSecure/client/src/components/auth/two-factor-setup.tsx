@@ -17,7 +17,7 @@ export default function TwoFactorSetup() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: mfaSettings, isLoading } = useQuery({
+  const { data: mfaSettings, isLoading } = useQuery<any>({
     queryKey: ["/api/auth/mfa-settings"],
   });
 

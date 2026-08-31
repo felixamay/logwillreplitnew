@@ -67,6 +67,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(
   process.env.STRIPE_SECRET_KEY || "sk_test_placeholder_not_configured",
 );
+const stripeApi = stripe as any;
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), 'uploads');
@@ -2548,21 +2549,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/users', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const { search } = req.query;
-      let query = db.select({
+      const userSelect = {
         id: users.id,
         username: users.username,
         email: users.email,
         firstName: users.firstName,
         lastName: users.lastName
-      }).from(users);
-
-      if (search) {
-        query = query.where(sql`LOWER(${users.username}) LIKE ${`%${search.toLowerCase()}%`} 
-          OR LOWER(${users.email}) LIKE ${`%${search.toLowerCase()}%`} 
-          OR LOWER(CONCAT(${users.firstName}, ' ', ${users.lastName})) LIKE ${`%${search.toLowerCase()}%`}`);
-      }
-
-      const userList = await query.limit(50);
+      };
+      const userList = search
+        ? await db.select(userSelect).from(users).where(sql`LOWER(${users.username}) LIKE ${`%${String(search).toLowerCase()}%`} 
+          OR LOWER(${users.email}) LIKE ${`%${String(search).toLowerCase()}%`} 
+          OR LOWER(CONCAT(${users.firstName}, ' ', ${users.lastName})) LIKE ${`%${String(search).toLowerCase()}%`}`).limit(50)
+        : await db.select(userSelect).from(users).limit(50);
       res.json(userList);
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -2574,15 +2572,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/lawyers', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const { search } = req.query;
-      let query = db.select().from(lawyers);
-
-      if (search) {
-        query = query.where(sql`LOWER(CONCAT(${lawyers.firstName}, ' ', ${lawyers.lastName})) LIKE ${`%${search.toLowerCase()}%`} 
-          OR LOWER(${lawyers.email}) LIKE ${`%${search.toLowerCase()}%`} 
-          OR LOWER(${lawyers.firm}) LIKE ${`%${search.toLowerCase()}%`}`);
-      }
-
-      const lawyerList = await query.orderBy(lawyers.createdAt);
+      const lawyerList = search
+        ? await db.select().from(lawyers).where(sql`LOWER(CONCAT(${lawyers.firstName}, ' ', ${lawyers.lastName})) LIKE ${`%${String(search).toLowerCase()}%`} 
+          OR LOWER(${lawyers.email}) LIKE ${`%${String(search).toLowerCase()}%`} 
+          OR LOWER(${lawyers.firm}) LIKE ${`%${String(search).toLowerCase()}%`}`).orderBy(lawyers.createdAt)
+        : await db.select().from(lawyers).orderBy(lawyers.createdAt);
       res.json(lawyerList);
     } catch (error) {
       console.error("Error fetching lawyers:", error);
@@ -3179,10 +3173,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (existingSubscription && existingSubscription.planName !== planName) {
         // Upgrade/downgrade: Update the existing subscription
-        const stripeSubscription = await stripe.subscriptions.retrieve(existingSubscription.subscriptionId);
+        const stripeSubscription = await stripeApi.subscriptions.retrieve(existingSubscription.subscriptionId);
         
         // Create new price for the requested plan
-        const newPrice = await stripe.prices.create({
+        const newPrice = await stripeApi.prices.create({
           currency: "usd",
           unit_amount: unitAmount,
           recurring: { interval: billingInterval },
@@ -3192,7 +3186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Update subscription items
-        const updatedSubscription = await stripe.subscriptions.update(stripeSubscription.id, {
+        const updatedSubscription = await stripeApi.subscriptions.update(stripeSubscription.id, {
           items: [{
             id: stripeSubscription.items.data[0].id,
             price: newPrice.id,
@@ -3217,11 +3211,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .execute();
 
         // Get payment intent if payment is required
-        const invoice = updatedSubscription.latest_invoice as Stripe.Invoice;
+        const invoice = updatedSubscription.latest_invoice as any;
         let paymentIntent = null;
         if (invoice && invoice.payment_intent) {
           paymentIntent = typeof invoice.payment_intent === 'string'
-            ? await stripe.paymentIntents.retrieve(invoice.payment_intent)
+            ? await stripeApi.paymentIntents.retrieve(invoice.payment_intent)
             : invoice.payment_intent;
         }
 
@@ -3235,7 +3229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create or retrieve Stripe customer
       let customerId = user.stripeCustomerId;
       if (!customerId) {
-        const customer = await stripe.customers.create({
+        const customer = await stripeApi.customers.create({
           email: user.email || undefined,
           name: user.username,
           metadata: { userId: user.id },
@@ -3252,7 +3246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create Stripe price object for this plan (or use existing price ID from env)
       // For now, we'll create a dynamic price
-      const price = await stripe.prices.create({
+      const price = await stripeApi.prices.create({
         currency: "usd",
         unit_amount: unitAmount, // Already calculated with correct period
         recurring: { interval: billingInterval },
@@ -3262,7 +3256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Create Stripe subscription
-      const subscription = await stripe.subscriptions.create({
+      const subscription = await stripeApi.subscriptions.create({
         customer: customerId,
         items: [{ price: price.id }],
         payment_behavior: "default_incomplete",
@@ -3273,7 +3267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         expand: ["latest_invoice.payment_intent"],
       });
 
-      const invoice = subscription.latest_invoice as Stripe.Invoice;
+      const invoice = subscription.latest_invoice as any;
       
       // Handle payment intent retrieval or creation
       let paymentIntent;
@@ -3283,16 +3277,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // If invoice is in draft status, finalize it to create a payment intent
         if (invoice.status === 'draft') {
           console.log("Finalizing draft invoice...");
-          const finalizedInvoice = await stripe.invoices.finalizeInvoice(invoice.id, {
+          const finalizedInvoice = await stripeApi.invoices.finalizeInvoice(invoice.id, {
             auto_advance: true,
           });
           paymentIntent = typeof finalizedInvoice.payment_intent === 'string'
-            ? await stripe.paymentIntents.retrieve(finalizedInvoice.payment_intent)
+            ? await stripeApi.paymentIntents.retrieve(finalizedInvoice.payment_intent)
             : finalizedInvoice.payment_intent;
         } else {
           // Invoice is already finalized but has no payment intent - create one manually
           console.log("Creating payment intent manually for finalized invoice...");
-          const paymentIntentCreated = await stripe.paymentIntents.create({
+          const paymentIntentCreated = await stripeApi.paymentIntents.create({
             customer: customerId,
             amount: Math.round(Number(plan.planPrice) * 100),
             currency: 'usd',
@@ -3305,13 +3299,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           paymentIntent = paymentIntentCreated;
           
           // Update the invoice to link it to the payment intent
-          await stripe.invoices.update(invoice.id, {
+          await stripeApi.invoices.update(invoice.id, {
             metadata: { paymentIntentId: paymentIntent.id },
           });
         }
       } else {
         paymentIntent = typeof invoice.payment_intent === 'string'
-          ? await stripe.paymentIntents.retrieve(invoice.payment_intent)
+          ? await stripeApi.paymentIntents.retrieve(invoice.payment_intent)
           : invoice.payment_intent;
       }
 
@@ -3375,7 +3369,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
       
       if (webhookSecret) {
-        event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+        event = stripeApi.webhooks.constructEvent(req.body, sig, webhookSecret);
       } else {
         // For development without webhook secret
         event = JSON.parse(req.body.toString());
@@ -3390,7 +3384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       switch (event.type) {
         case "customer.subscription.created":
         case "customer.subscription.updated": {
-          const subscription = event.data.object as Stripe.Subscription;
+          const subscription = event.data.object as any;
           
           console.log(`Webhook: Subscription ${event.type} - ID: ${subscription.id}, Status: ${subscription.status}`);
           
@@ -3439,7 +3433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         case "customer.subscription.deleted": {
-          const subscription = event.data.object as Stripe.Subscription;
+          const subscription = event.data.object as any;
           
           // Mark subscription as cancelled
           await db
@@ -3474,7 +3468,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         case "invoice.payment_succeeded": {
-          const invoice = event.data.object as Stripe.Invoice;
+          const invoice = event.data.object as any;
           console.log(`Payment succeeded for invoice: ${invoice.id}`);
           
           // Calculate 10% referral commission
@@ -3543,7 +3537,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     });
 
                     // Update total earnings in referral record
-                    const newTotal = (parseFloat(referralRecord.totalEarnings) + parseFloat(commissionAmount)).toFixed(2);
+                    const newTotal = (parseFloat(referralRecord.totalEarnings || "0") + parseFloat(commissionAmount)).toFixed(2);
                     await db
                       .update(referrals)
                       .set({ 
@@ -3565,7 +3559,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         case "invoice.payment_failed": {
-          const invoice = event.data.object as Stripe.Invoice;
+          const invoice = event.data.object as any;
           console.log(`Payment failed for invoice: ${invoice.id}`);
           
           // Update subscription status to past_due
@@ -3643,7 +3637,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (subscription.paymentProcessor === "stripe") {
         // Cancel at period end in Stripe
-        await stripe.subscriptions.update(subscription.subscriptionId, {
+        await stripeApi.subscriptions.update(subscription.subscriptionId, {
           cancel_at_period_end: true,
         });
 
@@ -3977,7 +3971,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Fetch subscriptions from Stripe
-      const stripeSubscriptions = await stripe.subscriptions.list({
+      const stripeSubscriptions = await stripeApi.subscriptions.list({
         customer: userToSync.stripeCustomerId,
         status: 'active',
         limit: 1,
@@ -4206,7 +4200,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: payouts.amount,
           status: payouts.status,
           paymentMethod: payouts.paymentMethod,
-          accountDetails: payouts.accountDetails,
+          paypalEmail: payouts.paypalEmail,
+          bankName: payouts.bankName,
           processedBy: payouts.processedBy,
           processedAt: payouts.processedAt,
           failureReason: payouts.failureReason,

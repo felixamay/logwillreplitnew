@@ -8,21 +8,19 @@ interface TwoFactorGuardProps {
 
 export function TwoFactorGuard({ children }: TwoFactorGuardProps) {
   const [location, setLocation] = useLocation();
-  
-  const { data: mfaSettings, isLoading } = useQuery({
+  const skipEnforcement = import.meta.env.DEV;
+
+  const { data: mfaSettings, isLoading } = useQuery<any>({
     queryKey: ["/api/auth/mfa-settings"],
+    enabled: !skipEnforcement,
   });
 
   useEffect(() => {
-    // Skip if loading
-    if (isLoading) return;
+    if (skipEnforcement || isLoading) return;
 
-    // Check if 2FA is enabled
     const has2FA = (mfaSettings as any)?.isTwoFactorEnabled;
 
-    // If 2FA is not enabled, redirect to setup page
     if (!has2FA) {
-      // Don't redirect if already on the setup page or other allowed pages
       const allowedPaths = [
         '/two-factor-setup-required',
         '/logout',
@@ -33,7 +31,12 @@ export function TwoFactorGuard({ children }: TwoFactorGuardProps) {
         setLocation('/two-factor-setup-required');
       }
     }
-  }, [mfaSettings, isLoading, location, setLocation]);
+  }, [skipEnforcement, mfaSettings, isLoading, location, setLocation]);
+
+  // Production keeps mandatory 2FA. Local/Cursor can reach the rest of the app.
+  if (skipEnforcement) {
+    return <>{children}</>;
+  }
 
   // Show loading state while checking
   if (isLoading) {

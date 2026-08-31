@@ -79,14 +79,14 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const isAdmin = (user as any)?.username === 'admin';
   
   // Fetch unread lawyer-client messages count for notification badge
-  const { data: unreadMessages } = useQuery({
+  const { data: unreadMessages } = useQuery<any>({
     queryKey: ["/api/messages/unread-count"],
   });
   
   const unreadMessagesCount = (unreadMessages as any)?.count || 0;
   
   // Fetch unread admin messages count for notification badge
-  const { data: unreadAdminMessages } = useQuery({
+  const { data: unreadAdminMessages } = useQuery<any>({
     queryKey: ["/api/admin-messages/unread-count"],
     enabled: !isAdmin, // Only fetch for non-admin users
   });

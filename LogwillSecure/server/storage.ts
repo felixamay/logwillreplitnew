@@ -1194,14 +1194,13 @@ export class DatabaseStorage implements IStorage {
 
   // Asset Valuation operations
   async getAssetValuations(userId: string, assetType?: string): Promise<AssetValuation[]> {
-    let query = db.select().from(assetValuations)
-      .where(eq(assetValuations.userId, userId));
-    
-    if (assetType) {
-      query = query.where(eq(assetValuations.assetType, assetType));
-    }
-    
-    return await query.orderBy(desc(assetValuations.valuationDate));
+    const filters = assetType
+      ? and(eq(assetValuations.userId, userId), eq(assetValuations.assetType, assetType))
+      : eq(assetValuations.userId, userId);
+
+    return await db.select().from(assetValuations)
+      .where(filters)
+      .orderBy(desc(assetValuations.valuationDate));
   }
 
   async createAssetValuation(userId: string, valuation: InsertAssetValuation): Promise<AssetValuation> {
@@ -1316,7 +1315,7 @@ export class DatabaseStorage implements IStorage {
       sum + parseFloat(holding.totalValue || '0'), 0);
     
     const propertiesValue = propertiesData.reduce((sum, property) => 
-      sum + parseFloat(property.estimatedValue || '0'), 0);
+      sum + parseFloat(String(property.estimatedValue ?? "0")), 0);
 
     const totalValue = bankAccountsValue + cryptoValue + investmentsValue + propertiesValue;
 
@@ -1370,8 +1369,9 @@ export class DatabaseStorage implements IStorage {
 
   // Conditional Bequests operations
   async getConditionalBequests(userId: string): Promise<ConditionalBequest[]> {
-    return await db.select({
+    const rows = await db.select({
       id: conditionalBequests.id,
+      userId: conditionalBequests.userId,
       beneficiaryId: conditionalBequests.beneficiaryId,
       assetDescription: conditionalBequests.assetDescription,
       condition: conditionalBequests.condition,
@@ -1390,6 +1390,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(beneficiaries, eq(conditionalBequests.beneficiaryId, beneficiaries.id))
       .where(eq(conditionalBequests.userId, userId))
       .orderBy(conditionalBequests.priority);
+    return rows as ConditionalBequest[];
   }
 
   async createConditionalBequest(userId: string, bequest: InsertConditionalBequest): Promise<ConditionalBequest> {

@@ -54,7 +54,7 @@ export default function AdminPayouts() {
   }
 
   // Fetch payouts
-  const { data: payouts, isLoading } = useQuery({
+  const { data: payouts, isLoading } = useQuery<any>({
     queryKey: ["/api/admin/payouts", statusFilter],
     queryFn: async () => {
       const url = statusFilter === "all" 

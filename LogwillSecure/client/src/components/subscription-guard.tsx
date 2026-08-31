@@ -12,7 +12,7 @@ export function SubscriptionGuard({ children }: SubscriptionGuardProps) {
   const [, setLocation] = useLocation();
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(true);
 
-  const { data: subscriptionData, isLoading, error } = useQuery({
+  const { data: subscriptionData, isLoading, error } = useQuery<any>({
     queryKey: ["/api/subscription-status"],
   });
 

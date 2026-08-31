@@ -71,7 +71,7 @@ export default function LawyerDashboard() {
   console.log("LAWYER DASHBOARD - Component rendered, about to make API calls");
 
   // Fetch lawyer's assigned cases
-  const { data: assignmentsResponse, isLoading: assignmentsLoading, error: assignmentsError } = useQuery({
+  const { data: assignmentsResponse, isLoading: assignmentsLoading, error: assignmentsError } = useQuery<any>({
     queryKey: ["/api/lawyer/assignments"],
     queryFn: async () => {
       console.log("FRONTEND - Making request to /api/lawyer/assignments");
@@ -92,7 +92,7 @@ export default function LawyerDashboard() {
   const assignments = Array.isArray(assignmentsResponse) ? assignmentsResponse : [];
 
   // Fetch messages for lawyer
-  const { data: messagesResponse } = useQuery({
+  const { data: messagesResponse } = useQuery<any>({
     queryKey: ["/api/messages"],
     queryFn: async () => {
       const response = await apiRequest("/api/messages?type=lawyer", "GET");
@@ -102,7 +102,7 @@ export default function LawyerDashboard() {
   const messages = Array.isArray(messagesResponse) ? messagesResponse : [];
 
   // Fetch unread message count
-  const { data: unreadCountResponse } = useQuery({
+  const { data: unreadCountResponse } = useQuery<any>({
     queryKey: ["/api/messages/unread-count"],
     queryFn: async () => {
       const response = await apiRequest("/api/messages/unread-count?type=lawyer", "GET");
@@ -113,7 +113,7 @@ export default function LawyerDashboard() {
   const unreadCount = unreadCountResponse?.count || 0;
 
   // Fetch pending document reviews
-  const { data: documentsResponse, error: documentsError } = useQuery({
+  const { data: documentsResponse, error: documentsError } = useQuery<any>({
     queryKey: ["/api/lawyer/documents"],
     queryFn: async () => {
       console.log("FRONTEND - Making request to /api/lawyer/documents");

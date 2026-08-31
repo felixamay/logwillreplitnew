@@ -107,32 +107,32 @@ export default function Dashboard() {
   }
 
   // Use lazy loading and caching for better performance
-  const { data: beneficiaries = [] } = useQuery({
+  const { data: beneficiaries = [] } = useQuery<any>({
     queryKey: ["/api/beneficiaries"],
     staleTime: 60000, // Cache for 1 minute
   });
 
-  const { data: properties = [] } = useQuery({
+  const { data: properties = [] } = useQuery<any>({
     queryKey: ["/api/properties"],
     staleTime: 60000,
   });
 
-  const { data: documents = [] } = useQuery({
+  const { data: documents = [] } = useQuery<any>({
     queryKey: ["/api/documents"],
     staleTime: 60000,
   });
 
-  const { data: willInstructions } = useQuery({
+  const { data: willInstructions } = useQuery<any>({
     queryKey: ["/api/will-instructions"],
     staleTime: 60000,
   });
 
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [] } = useQuery<any>({
     queryKey: ["/api/notifications"],
     staleTime: 30000, // Cache notifications for 30 seconds
   });
 
-  const { data: estateSummary } = useQuery({
+  const { data: estateSummary } = useQuery<any>({
     queryKey: ["/api/analytics/estate-summary"],
     staleTime: 120000, // Cache estate summary for 2 minutes
   });

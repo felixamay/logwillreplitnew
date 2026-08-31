@@ -90,7 +90,7 @@ export default function AdminLawyerManagement() {
   const [filterVerified, setFilterVerified] = useState<"all" | "verified" | "unverified">("all");
 
   // Fetch lawyers
-  const { data: lawyersResponse, isLoading: lawyersLoading } = useQuery({
+  const { data: lawyersResponse, isLoading: lawyersLoading } = useQuery<any>({
     queryKey: ["/api/admin/lawyers"],
     queryFn: async () => {
       const response = await fetch("/api/admin/lawyers", {
@@ -106,7 +106,7 @@ export default function AdminLawyerManagement() {
   const lawyers = Array.isArray(lawyersResponse) ? lawyersResponse : [];
 
   // Fetch all users for assignment
-  const { data: usersResponse } = useQuery({
+  const { data: usersResponse } = useQuery<any>({
     queryKey: ["/api/admin/users"],
     queryFn: async () => {
       const response = await fetch("/api/admin/users", {
@@ -122,7 +122,7 @@ export default function AdminLawyerManagement() {
   const users = Array.isArray(usersResponse) ? usersResponse : [];
 
   // Fetch assignments
-  const { data: assignmentsResponse } = useQuery({
+  const { data: assignmentsResponse } = useQuery<any>({
     queryKey: ["/api/admin/assignments"],
     queryFn: async () => {
       const response = await fetch("/api/admin/assignments", {
