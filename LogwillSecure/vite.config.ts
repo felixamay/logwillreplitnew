@@ -1,21 +1,27 @@
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+
+const replitPlugins: PluginOption[] = [];
+if (process.env.REPL_ID) {
+  try {
+    const { default: runtimeErrorOverlay } = await import(
+      "@replit/vite-plugin-runtime-error-modal"
+    );
+    replitPlugins.push(runtimeErrorOverlay());
+  } catch {
+    // Optional Replit-only plugin
+  }
+  try {
+    const { cartographer } = await import("@replit/vite-plugin-cartographer");
+    replitPlugins.push(cartographer());
+  } catch {
+    // Optional Replit-only plugin
+  }
+}
 
 export default defineConfig({
-  plugins: [
-    react(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
-      ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer(),
-          ),
-        ]
-      : []),
-  ],
+  plugins: [react(), ...replitPlugins],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

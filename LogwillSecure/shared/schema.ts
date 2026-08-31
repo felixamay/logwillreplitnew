@@ -688,6 +688,33 @@ export const webauthnCredentials = pgTable("webauthn_credentials", {
 });
 
 // Face recognition authentication table
+export const faceAuthentications = pgTable("face_authentications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  attempt: integer("attempt").notNull(),
+  faceData: text("face_data"),
+  confidence: varchar("confidence"),
+  isSuccessful: boolean("is_successful").default(false),
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+  attemptedAt: timestamp("attempted_at").defaultNow(),
+});
+
+export const fingerprintAuthentications = pgTable("fingerprint_authentications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  attempt: integer("attempt").notNull(),
+  fingerprintData: text("fingerprint_data"),
+  confidence: varchar("confidence"),
+  isSuccessful: boolean("is_successful").default(false),
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+  attemptedAt: timestamp("attempted_at").defaultNow(),
+});
+
+export type FaceAuthentication = typeof faceAuthentications.$inferSelect;
+export type FingerprintAuthentication = typeof fingerprintAuthentications.$inferSelect;
+
 // WebAuthn Authentication Attempts
 export const webauthnAttempts = pgTable("webauthn_attempts", {
   id: serial("id").primaryKey(),

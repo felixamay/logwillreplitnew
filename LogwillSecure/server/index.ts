@@ -1,7 +1,15 @@
+import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { maintenanceMiddleware } from "./maintenance";
+
+if (!process.env.SESSION_SECRET) {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be set in production");
+  }
+  process.env.SESSION_SECRET = "logwill-dev-session-secret-change-me";
+}
 
 const app = express();
 

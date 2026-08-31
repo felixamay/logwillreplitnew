@@ -60,11 +60,8 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
 
 // Password reset email
 export async function sendPasswordResetEmail(userEmail: string, resetToken: string, userName?: string): Promise<boolean> {
-  const currentDomain = process.env.REPLIT_DEPLOYMENT === '1' ? 
-    'https://logwill.com' : 
-    (process.env.REPLIT_DOMAINS ? 
-      `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 
-      'https://logwill.com');
+  const { getAppBaseUrl } = await import("./app-url");
+  const currentDomain = getAppBaseUrl();
   const resetUrl = `${currentDomain}/reset-password?token=${resetToken}`;
   
   const subject = 'Reset Your Logwill Password';

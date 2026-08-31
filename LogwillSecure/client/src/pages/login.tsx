@@ -31,13 +31,13 @@ export default function Login() {
     setIsLoading(true);
     
     // Redirect to Replit Auth
-    window.location.href = "/api/login";
+    window.location.href = "/login";
   };
 
   const handleSocialLogin = (provider: string) => {
     setIsLoading(true);
     // For now, all social logins go through Replit Auth
-    window.location.href = "/api/login";
+    window.location.href = "/login";
   };
 
   return (

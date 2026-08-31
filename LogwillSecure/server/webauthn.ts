@@ -12,21 +12,12 @@ import {
 } from '@simplewebauthn/server';
 import { isoUint8Array } from '@simplewebauthn/server/helpers';
 import { storage } from './storage';
+import { getAppBaseUrl, getWebAuthnRpID } from './app-url';
 
 // WebAuthn configuration
 const rpName = 'Logwill Estate Management';
-// Handle both custom domain and Replit domain configuration
-const customDomain = process.env.NODE_ENV === 'production' ? 'logwill.com' : null;
-const replicateDomain = process.env.REPLIT_DOMAINS?.split(',')[0];
-
-// Priority: custom domain > replit domain > localhost
-const rpID = customDomain || replicateDomain || 'localhost';
-// Ensure origin includes https:// for production, http:// for development
-const origin = customDomain 
-  ? `https://${customDomain}` 
-  : replicateDomain 
-    ? `https://${replicateDomain}` 
-    : `http://localhost:5000`;
+const rpID = getWebAuthnRpID();
+const origin = getAppBaseUrl();
 
 console.log('WebAuthn Config:', { 
   rpID, 

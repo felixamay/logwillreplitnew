@@ -43,7 +43,7 @@ export function setupAuth(app: Express) {
   const PostgresSessionStore = connectPg(session);
   const sessionStore = new PostgresSessionStore({
     conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
+    createTableIfMissing: true,
     ttl: 7 * 24 * 60 * 60, // 1 week
     tableName: "sessions",
   });
@@ -57,8 +57,8 @@ export function setupAuth(app: Express) {
       secure: process.env.NODE_ENV === 'production', // HTTPS only in production
       httpOnly: true,
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      sameSite: 'lax', // Allow cross-origin for custom domains
-      domain: process.env.NODE_ENV === 'production' ? 'logwill.com' : undefined,
+      sameSite: 'lax',
+      domain: process.env.COOKIE_DOMAIN || undefined,
     },
   };
 
@@ -82,6 +82,11 @@ export function setupAuth(app: Express) {
       }
     }),
   );
+
+  // Replit Auth used GET /api/login; keep that URL working on Cursor/local.
+  app.get("/api/login", (_req, res) => {
+    res.redirect("/login");
+  });
 
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: string, done) => {

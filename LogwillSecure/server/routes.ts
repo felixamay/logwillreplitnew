@@ -55,13 +55,18 @@ import path from "path";
 import fs from "fs";
 import Stripe from "stripe";
 
-// Initialize Stripe (from blueprint:javascript_stripe)
+// Stripe is required for checkout; local/Cursor can boot without a key.
 if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Missing required Stripe secret: STRIPE_SECRET_KEY");
+  }
+  console.warn(
+    "STRIPE_SECRET_KEY is not set — billing routes will fail until it is configured",
+  );
 }
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-09-30.clover",
-});
+const stripe = new Stripe(
+  process.env.STRIPE_SECRET_KEY || "sk_test_placeholder_not_configured",
+);
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), 'uploads');

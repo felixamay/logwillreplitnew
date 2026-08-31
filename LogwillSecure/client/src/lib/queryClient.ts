@@ -10,12 +10,16 @@ async function throwIfResNotOk(res: Response) {
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export async function apiRequest(
-  url: string,
-  method: HttpMethod = "GET",
+  urlOrMethod: string,
+  methodOrUrl: string = "GET",
   data?: unknown,
 ): Promise<Response> {
   const validMethods: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
-  
+  const methodFirst = validMethods.includes(urlOrMethod as HttpMethod);
+
+  const url = methodFirst ? methodOrUrl : urlOrMethod;
+  const method = (methodFirst ? urlOrMethod : methodOrUrl) as HttpMethod;
+
   if (!validMethods.includes(method)) {
     throw new Error(`Invalid HTTP method: ${method}. Must be one of: ${validMethods.join(", ")}`);
   }

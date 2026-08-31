@@ -22,6 +22,8 @@ import {
   userSecurityAnswers,
   webauthnCredentials,
   webauthnAttempts,
+  faceAuthentications,
+  fingerprintAuthentications,
   videoWills,
   conditionalBequests,
   medicalInformation,
@@ -69,6 +71,8 @@ import {
   type InsertWebauthnCredential,
   type WebauthnAttempt,
   type InsertWebauthnAttempt,
+  type FaceAuthentication,
+  type FingerprintAuthentication,
   type VideoWill,
   type InsertVideoWill,
   type ConditionalBequest,
@@ -1608,6 +1612,25 @@ export class DatabaseStorage implements IStorage {
         enabled: user?.fingerprintEnabled || false,
         setupDate: user?.fingerprintEnabled ? user.createdAt?.toISOString() : undefined
       }
+    };
+  }
+
+  async verifyVoicePrint(
+    userId: string,
+    voiceData: string,
+    _ipAddress?: string,
+    _userAgent?: string,
+  ): Promise<{ isValid: boolean; confidence: number; attempt: number }> {
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (!user || !user.voicePrintEnabled || !user.voicePrintData) {
+      throw new Error("Voice authentication not set up for this user");
+    }
+    const stored = Buffer.from(user.voicePrintData, "base64").toString();
+    const confidence = this.simulateFaceMatching(stored, voiceData);
+    return {
+      isValid: confidence >= 0.7,
+      confidence: Math.round(confidence * 100),
+      attempt: 1,
     };
   }
 
