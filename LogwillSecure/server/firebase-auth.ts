@@ -106,6 +106,21 @@ async function findOrCreateFirebaseUser(decoded: {
 }
 
 export function setupFirebaseAuth(app: Express) {
+  app.get("/api/firebase-status", (_req, res) => {
+    res.json({
+      projectId: process.env.FIREBASE_PROJECT_ID || "logwill",
+      authConfigured: isFirebaseAuthConfigured(),
+      usingEmulator: usingEmulator(),
+      hosting: {
+        site: "logwill",
+        url: "https://logwill.web.app",
+        firebaseAppUrl: "https://logwill.firebaseapp.com",
+        customDomains: ["logwill.com", "www.logwill.com"],
+        webAppId: "1:740629194424:web:a59d11cc510956ae66f64d",
+      },
+    });
+  });
+
   if (!isFirebaseAuthConfigured()) {
     console.warn(
       "Firebase Auth is not configured. Set FIREBASE_PROJECT_ID plus a service account, or FIREBASE_AUTH_EMULATOR_HOST for local.",

@@ -7,18 +7,31 @@ import {
   type Auth,
   type UserCredential,
 } from "firebase/auth";
+import { LOGWILL_FIREBASE_CONFIG } from "./firebase-config";
 
-const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined;
-const apiKey = import.meta.env.VITE_FIREBASE_API_KEY as string | undefined;
-const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined;
 const useEmulator = import.meta.env.VITE_FIREBASE_USE_EMULATOR === "true";
+
+function clientConfig() {
+  return {
+    apiKey: (import.meta.env.VITE_FIREBASE_API_KEY as string | undefined) || LOGWILL_FIREBASE_CONFIG.apiKey,
+    authDomain:
+      (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined) || LOGWILL_FIREBASE_CONFIG.authDomain,
+    projectId:
+      (import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined) || LOGWILL_FIREBASE_CONFIG.projectId,
+    storageBucket: LOGWILL_FIREBASE_CONFIG.storageBucket,
+    messagingSenderId: LOGWILL_FIREBASE_CONFIG.messagingSenderId,
+    appId: LOGWILL_FIREBASE_CONFIG.appId,
+    measurementId: LOGWILL_FIREBASE_CONFIG.measurementId,
+  };
+}
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let emulatorConnected = false;
 
 export function isFirebaseClientConfigured(): boolean {
-  return Boolean(projectId && apiKey);
+  const config = clientConfig();
+  return Boolean(config.apiKey && config.projectId && config.appId);
 }
 
 function getFirebaseAuth(): Auth {
@@ -26,14 +39,10 @@ function getFirebaseAuth(): Auth {
     throw new Error("Firebase is not configured");
   }
 
+  const config = clientConfig();
+
   if (!app) {
-    app =
-      getApps()[0] ||
-      initializeApp({
-        apiKey: apiKey!,
-        authDomain: authDomain || "localhost",
-        projectId: projectId!,
-      });
+    app = getApps()[0] || initializeApp(config);
   }
 
   if (!auth) {

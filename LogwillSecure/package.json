@@ -10,7 +10,9 @@
     "check": "tsc",
     "db:push": "drizzle-kit push",
     "setup:local": "bash scripts/setup-local-db.sh",
-    "emulators:auth": "firebase emulators:start --only auth --project demo-logwill"
+    "emulators:auth": "firebase emulators:start --only auth --project demo-logwill",
+    "build:client": "vite build",
+    "deploy:hosting": "vite build && firebase deploy --only hosting --project logwill"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
