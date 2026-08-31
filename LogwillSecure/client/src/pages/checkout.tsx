@@ -8,10 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Crown, Users, CheckCircle, Loader2 } from "lucide-react";
 
-if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
-  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
-}
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY as string | undefined;
+const stripePromise = stripePublicKey ? loadStripe(stripePublicKey) : null;
 
 const CheckoutForm = ({ planName, planPrice, billingPeriod }: { planName: string; planPrice: string; billingPeriod: "monthly" | "yearly" }) => {
   const stripe = useStripe();
@@ -124,6 +122,24 @@ export default function Checkout() {
   const [planPrice, setPlanPrice] = useState("");
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
   const { toast } = useToast();
+
+  if (!stripePromise) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50 p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Payments not configured</CardTitle>
+            <CardDescription>
+              Set VITE_STRIPE_PUBLIC_KEY and STRIPE_SECRET_KEY to enable checkout. The rest of the app works without them.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={() => setLocationPath("/subscription")}>Back to plans</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   useEffect(() => {
     // Use window.location.search to get query parameters since wouter's useLocation doesn't include them
