@@ -30,14 +30,29 @@ export default function Login() {
     e.preventDefault();
     setIsLoading(true);
     
-    // Redirect to Replit Auth
-    window.location.href = "/login";
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          username: formData.email,
+          password: formData.password,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Invalid email or password");
+      }
+      window.location.href = "/";
+    } catch {
+      setIsLoading(false);
+    }
   };
 
   const handleSocialLogin = (provider: string) => {
     setIsLoading(true);
-    // For now, all social logins go through Replit Auth
-    window.location.href = "/login";
+    // Original Replit OpenID entry point (GET /api/login)
+    window.location.href = "/api/login";
   };
 
   return (

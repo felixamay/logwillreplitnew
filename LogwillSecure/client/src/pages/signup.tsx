@@ -57,14 +57,13 @@ export default function Signup() {
 
     setIsLoading(true);
     
-    // Redirect to Replit Auth for account creation
-    window.location.href = "/login";
+    window.location.href = "/api/login";
   };
 
   const handleSocialSignup = (provider: string) => {
     setIsLoading(true);
-    // For now, all social signups go through Replit Auth
-    window.location.href = "/login";
+    // Original Replit OpenID entry point (GET /api/login)
+    window.location.href = "/api/login";
   };
 
   const features = [

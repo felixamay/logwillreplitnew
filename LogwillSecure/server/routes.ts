@@ -546,8 +546,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }
 
-  // Auth middleware
-  setupAuth(app);
+  // Auth middleware (Passport local + optional Replit OpenID)
+  await setupAuth(app);
 
   // Serve uploaded files statically
   app.use('/uploads', express.static(uploadDir));

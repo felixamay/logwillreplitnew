@@ -8,6 +8,7 @@ import { storage } from "./storage";
 import { User } from "@shared/schema";
 import connectPg from "connect-pg-simple";
 import { sendPasswordResetEmail, sendWelcomeEmail, sendSupportEmail } from "./email";
+import { setupReplitOidc } from "./replitAuth";
 
 declare global {
   namespace Express {
@@ -32,13 +33,22 @@ export async function hashPassword(password: string) {
 }
 
 export async function comparePasswords(supplied: string, stored: string) {
+  if (!stored || !stored.includes(".")) {
+    return false;
+  }
   const [hashed, salt] = stored.split(".");
+  if (!hashed || !salt) {
+    return false;
+  }
   const hashedBuf = Buffer.from(hashed, "hex");
   const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+  if (hashedBuf.length !== suppliedBuf.length) {
+    return false;
+  }
   return timingSafeEqual(hashedBuf, suppliedBuf);
 }
 
-export function setupAuth(app: Express) {
+export async function setupAuth(app: Express) {
   // Session configuration
   const PostgresSessionStore = connectPg(session);
   const sessionStore = new PostgresSessionStore({
@@ -83,11 +93,6 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  // Replit Auth used GET /api/login; keep that URL working on Cursor/local.
-  app.get("/api/login", (_req, res) => {
-    res.redirect("/login");
-  });
-
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: string, done) => {
     try {
@@ -100,6 +105,15 @@ export function setupAuth(app: Express) {
       done(error);
     }
   });
+
+  const replitOidcReady = await setupReplitOidc(app);
+  if (!replitOidcReady) {
+    // Original Replit starter used GET /api/login for OpenID. Without REPL_ID,
+    // send people to the username/password page (AuthPage).
+    app.get("/api/login", (_req, res) => {
+      res.redirect("/login");
+    });
+  }
 
   // Registration endpoint
   app.post("/api/register", async (req, res, next) => {

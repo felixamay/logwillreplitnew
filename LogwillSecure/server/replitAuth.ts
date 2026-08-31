@@ -1,163 +1,159 @@
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
-
 import passport from "passport";
-import session from "express-session";
-import type { Express, RequestHandler } from "express";
+import type { Express, Request } from "express";
 import memoize from "memoizee";
-import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
+import { getAppBaseUrl } from "./app-url";
 
-if (!process.env.REPLIT_DOMAINS) {
-  console.warn("REPLIT_DOMAINS is not set; Replit OIDC auth is disabled (email/password still works).");
+/**
+ * Original Replit starter auth: OpenID Connect against https://replit.com/oidc.
+ * The product later added username/password in standalone-auth.ts (AuthPage).
+ * This module only registers OIDC strategies/routes onto that same Passport session.
+ * It does not install a second session store.
+ */
+export function isReplitAuthConfigured(): boolean {
+  return Boolean(process.env.REPL_ID);
 }
 
 const getOidcConfig = memoize(
   async () => {
     return await client.discovery(
       new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
-      process.env.REPL_ID!
+      process.env.REPL_ID!,
     );
   },
-  { maxAge: 3600 * 1000 }
+  { maxAge: 3600 * 1000 },
 );
 
-export function getSession() {
-  const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
-  return session({
-    secret: process.env.SESSION_SECRET!,
-    store: sessionStore,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      secure: true,
-      maxAge: sessionTtl,
-    },
-  });
-}
+async function findOrCreateOidcUser(claims: Record<string, any>) {
+  const sub = String(claims["sub"] || "");
+  const email = (claims["email"] as string | undefined) || null;
 
-function updateUserSession(
-  user: any,
-  tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers
-) {
-  user.claims = tokens.claims();
-  user.access_token = tokens.access_token;
-  user.refresh_token = tokens.refresh_token;
-  user.expires_at = user.claims?.exp;
-}
-
-async function upsertUser(
-  claims: any,
-) {
-  await storage.upsertUser({
-    id: claims["sub"],
-    username: claims["email"] || `replit:${claims["sub"]}`,
-    // OIDC users authenticate via Replit, not local password login.
-    password: "!",
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-  });
-}
-
-export async function setupAuth(app: Express) {
-  if (!process.env.REPLIT_DOMAINS) {
-    return;
+  if (sub) {
+    const byId = await storage.getUser(sub);
+    if (byId) {
+      return byId;
+    }
   }
-  app.set("trust proxy", 1);
-  app.use(getSession());
-  app.use(passport.initialize());
-  app.use(passport.session());
 
-  const config = await getOidcConfig();
+  if (email) {
+    const byEmail = await storage.getUserByEmail(email);
+    if (byEmail) {
+      return byEmail;
+    }
+  }
+
+  const baseUsername =
+    (email ? email.split("@")[0] : null) ||
+    (sub ? `replit_${sub.slice(0, 8)}` : `replit_${Date.now()}`);
+  let username = baseUsername.replace(/[^a-zA-Z0-9._-]/g, "") || `replituser`;
+  let suffix = 0;
+  while (await storage.getUserByUsername(username)) {
+    suffix += 1;
+    username = `${baseUsername}${suffix}`;
+  }
+
+  const user = await storage.createUser({
+    id: sub || `replit_${Date.now()}`,
+    username,
+    email,
+    password: "!",
+    firstName: claims["first_name"] || null,
+    lastName: claims["last_name"] || null,
+    profileImageUrl: claims["profile_image_url"] || null,
+  });
+
+  try {
+    await storage.updateUser(user.id, {
+      subscriptionPlan: "free",
+      subscriptionStatus: "active",
+      approved: true,
+    });
+    user.subscriptionPlan = "free";
+    user.subscriptionStatus = "active";
+    user.approved = true;
+  } catch (err) {
+    console.error("Failed to assign free plan to Replit OIDC user:", err);
+  }
+
+  return user;
+}
+
+export async function setupReplitOidc(app: Express): Promise<boolean> {
+  if (!process.env.REPL_ID) {
+    console.warn(
+      "REPL_ID is not set; Replit OpenID login is off. Username/password still works.",
+    );
+    return false;
+  }
+
+  let config: Awaited<ReturnType<typeof getOidcConfig>>;
+  try {
+    config = await getOidcConfig();
+  } catch (err) {
+    console.warn("Replit OpenID discovery failed; username/password still works.", err);
+    return false;
+  }
+
+  const baseUrl = getAppBaseUrl();
+  const callbackURL = `${baseUrl}/api/callback`;
+  const hosts = new Set<string>([
+    ...(process.env.REPLIT_DOMAINS || "")
+      .split(",")
+      .map((d) => d.trim())
+      .filter(Boolean),
+    new URL(baseUrl).hostname,
+    "localhost",
+    "127.0.0.1",
+  ]);
 
   const verify: VerifyFunction = async (
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
-    verified: passport.AuthenticateCallback
+    verified,
   ) => {
-    const user = {};
-    updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
-    verified(null, user as Express.User);
+    try {
+      const claims = tokens.claims() as Record<string, any>;
+      const user = await findOrCreateOidcUser(claims);
+      verified(null, user as Express.User);
+    } catch (error) {
+      verified(error as Error);
+    }
   };
 
-  for (const domain of process.env
-    .REPLIT_DOMAINS!.split(",")) {
-    const strategy = new Strategy(
-      {
-        name: `replitauth:${domain}`,
-        config,
-        scope: "openid email profile offline_access",
-        callbackURL: `https://${domain}/api/callback`,
-      },
-      verify,
+  for (const host of hosts) {
+    passport.use(
+      new Strategy(
+        {
+          name: `replitauth:${host}`,
+          config,
+          scope: "openid email profile offline_access",
+          callbackURL,
+        },
+        verify,
+      ),
     );
-    passport.use(strategy);
   }
 
-  passport.serializeUser((user: Express.User, cb) => cb(null, user));
-  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+  const pickStrategy = (req: Request) => {
+    const named = `replitauth:${req.hostname}`;
+    return hosts.has(req.hostname) ? named : `replitauth:${[...hosts][0]}`;
+  };
 
   app.get("/api/login", (req, res, next) => {
-    passport.authenticate(`replitauth:${req.hostname}`, {
+    passport.authenticate(pickStrategy(req), {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
     })(req, res, next);
   });
 
   app.get("/api/callback", (req, res, next) => {
-    passport.authenticate(`replitauth:${req.hostname}`, {
+    passport.authenticate(pickStrategy(req), {
       successReturnToOrRedirect: "/",
-      failureRedirect: "/api/login",
+      failureRedirect: "/login",
     })(req, res, next);
   });
 
-  app.get("/api/logout", (req, res) => {
-    req.logout(() => {
-      res.redirect(
-        client.buildEndSessionUrl(config, {
-          client_id: process.env.REPL_ID!,
-          post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-        }).href
-      );
-    });
-  });
+  console.log(`Replit OpenID login enabled. Callback: ${callbackURL}`);
+  return true;
 }
-
-export const isAuthenticated: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
-
-  if (!req.isAuthenticated() || !user.expires_at) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (now <= user.expires_at) {
-    return next();
-  }
-
-  const refreshToken = user.refresh_token;
-  if (!refreshToken) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
-
-  try {
-    const config = await getOidcConfig();
-    const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
-    updateUserSession(user, tokenResponse);
-    return next();
-  } catch (error) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
-};
