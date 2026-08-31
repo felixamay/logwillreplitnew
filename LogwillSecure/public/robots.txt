@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /auth
+Allow: /contact-support
+Allow: /help-center
+Allow: /help/*
+Allow: /forgot-password
+
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /beneficiaries
+Disallow: /documents
+Disallow: /properties
+Disallow: /emergency-contacts
+Disallow: /will-instructions
+Disallow: /digital-signature
+Disallow: /subscription
+Disallow: /settings
+Disallow: /checkout
+Disallow: /admin*
+Disallow: /api/
+
+Sitemap: https://logwill.com/sitemap.xml

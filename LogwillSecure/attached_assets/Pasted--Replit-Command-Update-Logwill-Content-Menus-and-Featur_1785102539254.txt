@@ -1,0 +1,332 @@
+# Replit Command: Update Logwill Content, Menus, and Features Without Changing Design
+
+## Important Instruction
+
+Do NOT redesign the current Logwill website.
+
+Do NOT change:
+
+* Existing layout
+* UI design
+* Colors
+* Fonts
+* Components
+* Page structure
+* User experience flow
+
+Keep the current design exactly as it is.
+
+Only update:
+
+1. Text content
+2. Navigation menus
+3. Service descriptions
+4. Membership descriptions
+5. Add new service pages using the existing design templates/components
+
+---
+
+# Update Main Navigation Menu
+
+Keep the existing navigation style but add these additional menu items:
+
+Current menus should remain.
+
+Add:
+
+## Estate Protection
+
+## Social Protect
+
+## Legal Network
+
+## Resources
+
+---
+
+# Update Homepage Text
+
+Replace current messaging with:
+
+## Main Headline
+
+Protect Your Legacy. Secure Your Digital Life.
+
+## Subheadline
+
+Logwill helps individuals and families protect their assets, organize their estate, preserve their digital legacy, and access professional support when they need it most.
+
+Button:
+
+Get Protected
+
+---
+
+# Update Service Section
+
+Replace service descriptions with:
+
+## Estate Protection
+
+Protect your family, assets, and final wishes.
+
+Logwill helps you create, organize, and manage your estate documents while keeping your important information secure.
+
+Includes:
+
+* Digital Will Creation
+* Beneficiary Management
+* Power of Attorney Support
+* Digital Asset Protection
+* Legacy Messages
+* Secure Document Vault
+* Executor Guidance
+
+Button:
+
+Explore Estate Protection
+
+---
+
+## Social Protect
+
+Protect your online presence and digital income.
+
+Your social media accounts, online businesses, and digital content are valuable assets. Social Protect provides support when your accounts face unexpected challenges.
+
+Includes:
+
+* Account suspension support
+* Platform dispute assistance
+* Legal support access
+* Copyright assistance
+* Small claims guidance
+* Creator protection resources
+
+Button:
+
+Explore Social Protect
+
+---
+
+# Add New Page: Estate Protection
+
+Use the existing page design template.
+
+Content:
+
+## Protect What You Built
+
+Your estate is more than physical property. It includes your memories, financial assets, businesses, and digital presence.
+
+Logwill helps you organize your wishes and make it easier for your loved ones to follow your plans.
+
+Sections:
+
+### Will Protection
+
+Create and securely store your estate instructions.
+
+### Power of Attorney
+
+Prepare instructions that allow trusted individuals to act on your behalf when legally appropriate.
+
+### Digital Estate Protection
+
+Protect:
+
+* Social media accounts
+* Websites
+* Online businesses
+* Digital files
+* Intellectual property
+
+### Legacy Protection
+
+Store:
+
+* Messages
+* Videos
+* Important instructions
+* Family information
+
+### Estate Execution Center
+
+Add a workflow section:
+
+Create Document
+
+↓
+
+Review Requirements
+
+↓
+
+Complete Required Signing
+
+↓
+
+Witness/Notary Process
+
+↓
+
+Upload Completed Document
+
+↓
+
+Estate Plan Activated
+
+---
+
+# Add New Page: Social Protect
+
+Use existing page design.
+
+Content:
+
+## Protect Your Digital Presence
+
+Social Protect helps creators, businesses, and online users respond when their digital accounts face disruption.
+
+Features:
+
+### Legal Support
+
+Access professional support for account disputes and digital platform issues.
+
+### Account Recovery Assistance
+
+Receive guidance and support during:
+
+* Suspensions
+* Bans
+* Monetization issues
+* Unauthorized access
+
+### Creator Protection
+
+Support creators who rely on digital platforms for income.
+
+### Small Claims Assistance
+
+Help members understand and prepare qualifying claims involving disputes under $10,000.
+
+---
+
+# Update Membership Page
+
+Do not change pricing card design.
+
+Only update text.
+
+## Basic Membership
+
+Add:
+
+Includes Estate Protection features:
+
+* Secure will creation
+* Beneficiary management
+* Asset organization
+* Security protection
+
+---
+
+## Family Membership
+
+Add:
+
+Includes advanced Estate Protection:
+
+* Unlimited beneficiaries
+* Digital legacy management
+* Legacy messages
+* Trust organization
+* Premium support
+
+---
+
+# Add Optional Social Protect Membership Benefit
+
+Add a section:
+
+## Social Protect
+
+Available as an additional protection service.
+
+Members receive:
+
+* Account protection resources
+* Legal support access
+* Platform dispute assistance
+* Creator protection services
+
+Benefits are subject to:
+
+* Eligibility
+* Verification
+* Membership limits
+* Terms and conditions
+
+---
+
+# Add New Menu: Legal Network
+
+Create using existing design.
+
+Content:
+
+Connect with verified professionals:
+
+* Attorneys
+* Notaries
+* Estate professionals
+* Financial professionals
+
+Users can request professional assistance based on their needs and location.
+
+---
+
+# Add New Menu: Resources
+
+Create using existing design.
+
+Categories:
+
+Estate Planning
+
+* Creating a Will
+* Understanding Power of Attorney
+* Protecting Digital Assets
+
+Digital Protection
+
+* Protecting Social Media Accounts
+* Creator Safety
+* Online Business Protection
+
+---
+
+# Important Product Language Update
+
+Replace any wording that suggests guaranteed insurance coverage.
+
+Avoid:
+
+"Guaranteed protection"
+"Income replacement insurance"
+"We guarantee recovery"
+
+Use:
+
+"Membership benefits"
+"Support services"
+"Eligibility-based assistance"
+"Professional support"
+"Subject to membership terms"
+
+---
+
+Final Requirement:
+
+Preserve the current Logwill brand identity and interface. This update is a content expansion and menu addition only, not a redesign.

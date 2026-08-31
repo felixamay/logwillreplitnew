@@ -1,0 +1,72 @@
+You’re editing a Vite + React + TypeScript app with a Node/Express (or Next/API) backend. The click on “Enable two-factor authentication” throws:
+
+Failed to execute 'fetch' on 'Window': '/api/auth/enable-2fa' is not a valid HTTP method.
+
+Root cause: our apiRequest(url, method, data?) is being called with arguments reversed (the path is accidentally passed as the method), so fetch receives method: "/api/auth/enable-2fa" instead of "POST".
+
+Do all of the following edits:
+
+Audit and fix the call site
+
+File: client/src/components/auth/two-factor-setup.tsx (or similarly named)
+
+Find the mutation that enables 2FA. If it calls apiRequest("/api/auth/enable-2fa", "/api/auth/enable-2fa") or passes the URL as the second param, change it to:
+apiRequest("/api/auth/enable-2fa", "POST", payloadOptional)
+
+Ensure any other calls using apiRequest pass the second arg as a valid HTTP method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE".
+
+Harden apiRequest typing and guard
+
+File: client/src/lib/queryClient.ts
+
+Keep signature: apiRequest(url: string, method: "GET"|"POST"|"PUT"|"PATCH"|"DELETE" = "GET", data?: unknown)
+
+Before calling fetch, validate method against the allowed list; if invalid, throw new Error("Invalid HTTP method").
+
+In fetch, include:
+
+credentials: "include" (we use cookies / session)
+
+headers: { "Content-Type": "application/json" } only when data is defined
+
+body: data ? JSON.stringify(data) : undefined
+
+If res.ok is false, parse JSON error if possible and throw.
+
+Implement backend endpoints for TOTP 2FA
+
+Create/verify these routes (adjust framework accordingly):
+
+POST /api/auth/enable-2fa → generates TOTP secret (use otplib or speakeasy), stores a temp secret on the user, returns { otpauthUrl, qrcodeDataUrl }.
+
+POST /api/auth/verify-2fa → accepts { token }, verifies against stored temp secret; if valid, promote temp secret to active and set is2FAEnabled = true.
+
+POST /api/auth/disable-2fa → disables and clears secret.
+
+Make sure these routes are auth-guarded (user must be logged in), and return JSON.
+
+Persist secrets server-side (e.g., columns: twoFASecretTemp, twoFASecret, is2FAEnabled boolean, twoFASetAt).
+
+Ensure server CORS/session cookie settings match the client origin. For same-origin Vite dev proxy, set the Vite devServer proxy or server routes accordingly.
+
+Wire the UI
+
+In two-factor-setup.tsx, when user clicks Enable, call POST /api/auth/enable-2fa, render the QR code (from qrcodeDataUrl), prompt user to scan with Google Authenticator / Authy.
+
+Then show an input for the 6-digit code; submit to POST /api/auth/verify-2fa. On success, show “2FA enabled”.
+
+Add error states for invalid token / network failure.
+
+For login flows, after password step, if is2FAEnabled, prompt for TOTP and call POST /api/auth/login-2fa or equivalent verify endpoint.
+
+Dev quality of life
+
+If the Vite HMR overlay blocks interaction, set server: { hmr: { overlay: false } } in vite.config.ts during development only.
+
+Add unit tests for apiRequest (correct method guard) and for reducers/hooks around 2FA state.
+
+Confirm fix
+
+Re-run app, click “Enable 2FA” → expect no fetch method error, QR shows, verification succeeds, and is2FAEnabled is true in the user profile.
+
+Do not change unrelated logic. Keep types strict and all files compiling.
