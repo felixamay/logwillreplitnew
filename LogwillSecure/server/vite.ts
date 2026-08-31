@@ -19,6 +19,17 @@ export function log(message: string, source = "express") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
+async function loadViteConfig() {
+  const imported: any = viteConfig;
+  if (typeof imported === "function") {
+    return await imported({
+      command: "serve",
+      mode: process.env.NODE_ENV === "production" ? "production" : "development",
+    });
+  }
+  return await imported;
+}
+
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
     middlewareMode: true,
@@ -26,14 +37,15 @@ export async function setupVite(app: Express, server: Server) {
     allowedHosts: true as const,
   };
 
+  const resolvedConfig = await loadViteConfig();
+
   const vite = await createViteServer({
-    ...viteConfig,
+    ...resolvedConfig,
     configFile: false,
     customLogger: {
       ...viteLogger,
       error: (msg, options) => {
         viteLogger.error(msg, options);
-        process.exit(1);
       },
     },
     server: serverOptions,
