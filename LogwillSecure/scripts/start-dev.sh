@@ -23,16 +23,18 @@ if curl -sf "http://127.0.0.1:${PORT:-5000}/api/health" >/dev/null 2>&1; then
   exit 0
 fi
 
-# Firebase Auth emulator (local Google / email sign-in without a cloud project)
-if ! curl -sf "http://127.0.0.1:9099/" >/dev/null 2>&1; then
-  nohup npx --yes firebase emulators:start --only auth --project demo-logwill >> /tmp/firebase-auth-emu.log 2>&1 &
-  echo $! > /tmp/firebase-auth-emu.pid
-  for _ in $(seq 1 40); do
-    if curl -sf "http://127.0.0.1:9099/" >/dev/null 2>&1; then
-      break
-    fi
-    sleep 0.5
-  done
+# Firebase Auth emulator only when explicitly enabled
+if grep -q '^VITE_FIREBASE_USE_EMULATOR=true' "$ROOT/.env" 2>/dev/null; then
+  if ! curl -sf "http://127.0.0.1:9099/" >/dev/null 2>&1; then
+    nohup npx --yes firebase emulators:start --only auth --project demo-logwill >> /tmp/firebase-auth-emu.log 2>&1 &
+    echo $! > /tmp/firebase-auth-emu.pid
+    for _ in $(seq 1 40); do
+      if curl -sf "http://127.0.0.1:9099/" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.5
+    done
+  fi
 fi
 
 export NODE_ENV=development
