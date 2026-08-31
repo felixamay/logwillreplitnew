@@ -8,7 +8,7 @@ import { storage } from "./storage";
 import { User } from "@shared/schema";
 import connectPg from "connect-pg-simple";
 import { sendPasswordResetEmail, sendWelcomeEmail, sendSupportEmail } from "./email";
-import { setupReplitOidc } from "./replitAuth";
+import { setupFirebaseAuth } from "./firebase-auth";
 
 declare global {
   namespace Express {
@@ -106,14 +106,12 @@ export async function setupAuth(app: Express) {
     }
   });
 
-  const replitOidcReady = await setupReplitOidc(app);
-  if (!replitOidcReady) {
-    // Original Replit starter used GET /api/login for OpenID. Without REPL_ID,
-    // send people to the username/password page (AuthPage).
-    app.get("/api/login", (_req, res) => {
-      res.redirect("/login");
-    });
-  }
+  setupFirebaseAuth(app);
+
+  // Compatibility: old Replit OpenID entry. Username/password UI is /login.
+  app.get("/api/login", (_req, res) => {
+    res.redirect("/login");
+  });
 
   // Registration endpoint
   app.post("/api/register", async (req, res, next) => {

@@ -27,6 +27,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import FirebaseSignInButton from "@/components/auth/firebase-sign-in-button";
 
 export default function AuthPage() {
   const [location, setLocation] = useLocation();
@@ -547,6 +548,16 @@ export default function AuthPage() {
                     </Button>
                   </form>
                 )}
+
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <Separator />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-gray-500">Or continue with</span>
+                  </div>
+                </div>
+                <FirebaseSignInButton />
 
                 <div className="text-center text-sm text-gray-500">
                   <p>

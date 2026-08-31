@@ -12,3 +12,6 @@ vite.config.ts.*
 *.har
 uploads/*
 !uploads/.gitkeep
+.firebase
+firebase-debug.log
+*-debug.log

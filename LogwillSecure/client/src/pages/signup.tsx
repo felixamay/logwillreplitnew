@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/ui/logo";
+import FirebaseSignInButton from "@/components/auth/firebase-sign-in-button";
 import { 
   Shield, 
   Eye, 
@@ -57,13 +58,7 @@ export default function Signup() {
 
     setIsLoading(true);
     
-    window.location.href = "/api/login";
-  };
-
-  const handleSocialSignup = (provider: string) => {
-    setIsLoading(true);
-    // Original Replit OpenID entry point (GET /api/login)
-    window.location.href = "/api/login";
+    window.location.href = "/login";
   };
 
   const features = [
@@ -164,21 +159,7 @@ export default function Signup() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Quick Signup with Replit */}
-                <Button
-                  onClick={() => handleSocialSignup("replit")}
-                  disabled={isLoading}
-                  className="w-full h-12 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
-                >
-                  {isLoading ? (
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
-                  ) : (
-                    <>
-                      <Shield className="w-5 h-5 mr-2" />
-                      Get Started with Secure Authentication
-                    </>
-                  )}
-                </Button>
+                <FirebaseSignInButton />
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
