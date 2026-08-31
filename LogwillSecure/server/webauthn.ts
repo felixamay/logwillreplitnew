@@ -19,11 +19,10 @@ const rpName = 'Logwill Estate Management';
 const rpID = getWebAuthnRpID();
 const origin = getAppBaseUrl();
 
-console.log('WebAuthn Config:', { 
-  rpID, 
-  origin, 
-  replicateDomain,
-  env: process.env.NODE_ENV 
+console.log('WebAuthn Config:', {
+  rpID,
+  origin,
+  env: process.env.NODE_ENV,
 });
 
 export interface WebAuthnService {
